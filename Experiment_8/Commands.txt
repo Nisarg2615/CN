@@ -1,98 +1,214 @@
-// Experiment 8: Dynamic Routing using Single-Area OSPFv2
-//
-// Problem Statement:
-// Deploy dynamic routing using single-area OSPFv2 in a network of routers and verify the routing tables and
-// connectivity.
-//
-// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
-// The commands below are the working configuration from my own Packet Tracer lab files.
-// Topology: R1, R2, R3 in a triangle (G0/1-G0/1 R1-R2, R2 G0/2 - R3 G0/1, R1 G0/2 - R3 G0/2), one PC per router on G0/0.
-// PC1 192.168.1.10 gw .1 | PC2 192.168.2.10 gw .1 | PC3 192.168.3.10 gw .1 (mask 255.255.255.0)
+Experiment 8 – Complete practical command sheet
+1. IP addressing table
+First configure all six PCs.
 
-// ---------------- R1 ----------------
+Go to PC → Desktop → IP Configuration → Static.
+PC	IP address	Subnet mask	Gateway
+PC0	192.168.1.2	255.255.255.0	192.168.1.4
+PC1	192.168.1.3	255.255.255.0	192.168.1.4
+PC2	192.168.2.2	255.255.255.0	192.168.2.4
+PC3	192.168.2.3	255.255.255.0	192.168.2.4
+PC4	192.168.3.2	255.255.255.0	192.168.3.4
+PC5	192.168.3.3	255.255.255.0	192.168.3.4
+
+2. Router IP addressing table
+Use these addresses on router interfaces.
+Router	Interface	IP address
+R0	Fa0/0	192.168.1.4
+R0	Fa0/1	192.168.6.2
+R0	S0/0/0	192.168.4.2
+R1	Fa0/0	192.168.2.4
+R1	S0/0/0	192.168.4.3
+R1	S0/0/1	192.168.5.2
+R2	Fa0/0	192.168.3.4
+R2	Fa0/1	192.168.6.3
+R2	S0/0/0	192.168.5.3
+
+All use subnet mask 255.255.255.0.
+Check interface mapping
+The R0 interface mapping is confirmed by your earlier screenshot. The R1 and R2 mappings above assume the corresponding cable connections use these ports. Check show ip interface brief on each router before pasting. If your port assignments differ, change only the interface names.
+
+3. Configure Router0
+Click Router0 → CLI.
+
+enable
+configure terminal
+hostname R0
+
+interface fastEthernet0/0
+ip address 192.168.1.4 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+exit
+
+interface fastEthernet0/1
+ip address 192.168.6.2 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 150
+exit
+
+interface serial0/0/0
+ip address 192.168.4.2 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 50
+exit
+
+router ospf 1
+exit
+
+end
+write memory
+
+
+
+4. Configure Router1
+Click Router1 → CLI.
+
 enable
 configure terminal
 hostname R1
-no ip domain-lookup
-interface GigabitEthernet0/0
- ip address 192.168.1.1 255.255.255.0
- no shutdown
- exit
-interface GigabitEthernet0/1
- ip address 10.0.12.1 255.255.255.252
- no shutdown
- exit
-interface GigabitEthernet0/2
- ip address 10.0.13.1 255.255.255.252
- no shutdown
- exit
-router ospf 10
- router-id 1.1.1.1
- network 192.168.1.0 0.0.0.255 area 0
- network 10.0.12.0 0.0.0.3 area 0
- network 10.0.13.0 0.0.0.3 area 0
- passive-interface GigabitEthernet0/0
- exit
+
+interface fastEthernet0/0
+ip address 192.168.2.4 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+exit
+
+interface serial0/0/0
+ip address 192.168.4.3 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 50
+exit
+
+interface serial0/0/1
+ip address 192.168.5.2 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 50
+exit
+
+router ospf 1
+exit
+
 end
 write memory
 
-// ---------------- R2 ----------------
+
+
+5. Configure Router2
+Click Router2 → CLI.
+
 enable
 configure terminal
 hostname R2
-no ip domain-lookup
-interface GigabitEthernet0/0
- ip address 192.168.2.1 255.255.255.0
- no shutdown
- exit
-interface GigabitEthernet0/1
- ip address 10.0.12.2 255.255.255.252
- no shutdown
- exit
-interface GigabitEthernet0/2
- ip address 10.0.23.1 255.255.255.252
- no shutdown
- exit
-router ospf 10
- router-id 2.2.2.2
- network 192.168.2.0 0.0.0.255 area 0
- network 10.0.12.0 0.0.0.3 area 0
- network 10.0.23.0 0.0.0.3 area 0
- passive-interface GigabitEthernet0/0
- exit
+
+interface fastEthernet0/0
+ip address 192.168.3.4 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+exit
+
+interface fastEthernet0/1
+ip address 192.168.6.3 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 150
+exit
+
+interface serial0/0/0
+ip address 192.168.5.3 255.255.255.0
+no shutdown
+ip ospf 1 area 0
+ip ospf cost 50
+exit
+
+router ospf 1
+exit
+
 end
 write memory
 
-// ---------------- R3 ----------------
-enable
-configure terminal
-hostname R3
-no ip domain-lookup
-interface GigabitEthernet0/0
- ip address 192.168.3.1 255.255.255.0
- no shutdown
- exit
-interface GigabitEthernet0/1
- ip address 10.0.23.2 255.255.255.252
- no shutdown
- exit
-interface GigabitEthernet0/2
- ip address 10.0.13.2 255.255.255.252
- no shutdown
- exit
-router ospf 10
- router-id 3.3.3.3
- network 192.168.3.0 0.0.0.255 area 0
- network 10.0.23.0 0.0.0.3 area 0
- network 10.0.13.0 0.0.0.3 area 0
- passive-interface GigabitEthernet0/0
- exit
-end
-write memory
 
-// ---------------- verify ----------------
-show ip route ospf
+
+Note: If a serial interface is DCE and remains down, configure clock rate 64000 on the DCE end. Do not configure it on both ends.
+6. Verify that OSPF is working
+This is the most important section for your practical exam.
+
+After configuring all three routers, wait a few seconds.
+
+Execute these commands on each router.
+Command 1: Check interfaces
+show ip interface brief
+
+
+Expected: Connected interfaces should show up/up.
+
+Command 2: Check OSPF neighbours
 show ip ospf neighbor
-show ip ospf database
+
+
+Expected:
+- R0 should have 2 neighbours.
+- R1 should have 2 neighbours.
+- R2 should have 2 neighbours.
+The neighbour state should reach FULL.
+
+Command 3: Check OSPF interface costs
+show ip ospf interface brief
+
+
+Expected costs:
+- R0–R1: 50
+- R1–R2: 50
+- R0–R2: 150
+
+Command 4: Check dynamically learned routes
+show ip route ospf
+
+
+Expected: Remote networks should appear with the letter O.
+
+Command 5: Check routing protocol
 show ip protocols
-ping 192.168.3.10        // from PC1
+
+
+Expected: OSPF process 1 and Area 0.
+
+7. Test connectivity between PCs
+Go to PC → Desktop → Command Prompt.
+
+Run these tests:
+
+From PC0:
+ping 192.168.2.2
+ping 192.168.3.2
+
+
+From PC2:
+ping 192.168.3.2
+ping 192.168.1.2
+
+
+From PC4:
+ping 192.168.1.2
+ping 192.168.2.2
+
+
+Expected: Successful replies
+The first ping can occasionally time out while ARP resolves addresses. Try it again.
+8. Important: Demonstrate OSPF choosing the shortest path
+This is the interesting part of your experiment.
+
+From R0, execute:
+show ip route 192.168.3.0
+
+
+OSPF should prefer the route through R1 because:
+- Direct R0 → R2 = 150
+- R0 → R1 → R2 = 50 + 50 = 100
+Therefore, the route to the LAN behind R2 should use the R1 next hop.
+
+This demonstrates how OSPF selects the lower-cost route.
