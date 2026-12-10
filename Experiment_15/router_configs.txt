@@ -1,0 +1,112 @@
+1. IP addressing scheme
+Use these addresses for your practical:
+Left LAN — Subnet 1
+Network: 192.168.1.0/24
+Device	IP address	Subnet mask	Default gateway
+Router0 (left)	192.168.1.1	255.255.255.0	—
+PC2	192.168.1.2	255.255.255.0	192.168.1.1
+PC0	192.168.1.3	255.255.255.0	192.168.1.1
+PC3	192.168.1.4	255.255.255.0	192.168.1.1
+
+
+Right LAN — Subnet 2
+Network: 192.168.2.0/24
+Device	IP address	Subnet mask	Default gateway
+Router0 (right)	192.168.2.1	255.255.255.0	—
+PC1	192.168.2.2	255.255.255.0	192.168.2.1
+PC4	192.168.2.3	255.255.255.0	192.168.2.1
+
+
+2. Configure the PCs
+For each PC:
+1. Click the PC.
+2. Open Desktop → IP Configuration.
+3. Select Static.
+4. Enter its IP address, subnet mask and default gateway from the table above.
+For example, PC2:
+
+Repeat for all five PCs.
+3. Configure Router0
+Click Router0 → CLI.
+
+First enter:
+enable
+configure terminal
+
+
+Now check the router's actual interface names:
+do show ip interface brief
+
+
+Important: Your PT8200 may use interface names such as GigabitEthernet0/0/0 and GigabitEthernet0/0/1. Use the exact names shown by this command.
+
+Assuming the interfaces are GigabitEthernet0/0/0 and GigabitEthernet0/0/1, configure:
+
+Left LAN interface:
+interface gigabitEthernet 0/0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+
+Right LAN interface:
+interface gigabitEthernet 0/0/1
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+
+Save the configuration:
+end
+write memory
+
+
+If your router displays different interface names, replace the two interface names above accordingly. Do not blindly paste the assumed names.
+4. Verify router configuration
+Run:
+show ip interface brief
+
+
+Expected result:
+Interface	IP address	Status
+G0/0/0	192.168.1.1	up/up
+G0/0/1	192.168.2.1	up/up
+
+Both interfaces should show up/up.
+
+Also run:
+show ip route
+
+
+You should see two directly connected networks:
+- 192.168.1.0/24
+- 192.168.2.0/24
+This confirms that the router knows both subnets.
+5. Test connectivity using ping
+Now test communication between PCs.
+
+Click a PC → Desktop → Command Prompt.
+
+Test 1: Same subnet
+
+From PC2:
+ping 192.168.1.3
+
+
+This tests PC2 to PC0.
+
+Test 2: Different subnets
+
+From PC2:
+ping 192.168.2.2
+
+
+This tests PC2 to PC1 through the router.
+
+Test 3: Another cross-subnet test
+
+From PC3:
+ping 192.168.2.3
+
+
+This tests PC3 to PC4.
